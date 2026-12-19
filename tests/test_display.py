@@ -1,6 +1,8 @@
 import ctypes
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, call, patch
 
@@ -12,6 +14,17 @@ from badminton3d.config import Settings
 
 
 class DisplayTests(unittest.TestCase):
+    def test_windows_loads_sdl2_from_pygame_package_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pygame_dir = Path(tmp) / "pygame"
+            pygame_dir.mkdir()
+            (pygame_dir / "SDL2.dll").write_bytes(b"")
+            with patch.object(screen_info, "sys", SimpleNamespace(platform="win32")), \
+                    patch.object(pygame, "__file__", str(pygame_dir / "__init__.py")), \
+                    patch.object(screen_info.ctypes, "CDLL", return_value="sdl") as cdll:
+                self.assertEqual(screen_info._pygame_sdl(), "sdl")
+                cdll.assert_called_once_with(str(pygame_dir.resolve() / "SDL2.dll"))
+
     def test_equal_size_displays_use_global_position_for_id_and_physical_size(self):
         sdl, cg = Mock(), Mock()
         sdl.SDL_GetNumVideoDisplays.return_value = 2

@@ -5,12 +5,20 @@ import platform
 import re
 import subprocess
 import sys
+from pathlib import Path
 from typing import Optional
 
 
 def _pygame_sdl():
     import pygame
-    return ctypes.CDLL("SDL2.dll" if sys.platform.startswith("win") else pygame.display.__file__)
+    if sys.platform.startswith("win"):
+        # pygame 的 Windows wheel 把 SDL2.dll 放在 pygame 包目录内，而 Python 3.8+
+        # 不再从当前目录搜索普通 DLL，直接 CDLL("SDL2.dll") 可能失败。
+        dll = Path(pygame.__file__).resolve().with_name("SDL2.dll")
+        if dll.exists():
+            return ctypes.CDLL(str(dll))
+        return ctypes.CDLL("SDL2.dll")
+    return ctypes.CDLL(pygame.display.__file__)
 
 
 def _core_graphics():

@@ -124,7 +124,7 @@
 
 ### 1. 环境要求
 
-- **Python**：建议 Python 3.9+
+- **Python**：建议 Python 3.9+（Windows 请使用 64 位 Python 3.11 或更高版本，见下方一键启动）
 - **硬件**：带摄像头的电脑（MacBook 默认优先使用内建屏幕与内建摄像头，支持 Apple Silicon `MPS`、NVIDIA `CUDA` 或 `CPU` 推理）与任意纯色边框明显的羽毛球拍。
 
 ### 2. 安装依赖
@@ -141,6 +141,20 @@ pip install -r requirements.txt
 python3 run.py
 ```
 
+#### Windows 一键启动（推荐）
+
+仓库没有提供 Windows 安装包，但源码可直接在 Windows 上运行。项目根目录附带了 [`start_windows.bat`](start_windows.bat) 一键启动脚本：
+
+1. 安装 **64 位 Python 3.11 或 3.12**（安装时勾选 “Add python.exe to PATH”）。
+2. 双击 `start_windows.bat`。脚本会自动创建 `.venv`、安装 `requirements.txt` 中的依赖（首次需要下载 PyTorch、OpenCV 等组件，耗时取决于网速），然后启动游戏。
+3. 再次双击即可跳过安装直接开玩。命令行参数同样可用，例如 `start_windows.bat --device cpu --camera 1`。
+
+Windows 说明：
+
+- PyPI 上的 `torch` 在 Windows 默认是 CPU 版；若装有 NVIDIA 显卡并希望加速，可按 [PyTorch 官网](https://pytorch.org/get-started/locally/) 的命令把 `.venv` 中的 torch 换成 CUDA 版。
+- 首次使用摄像头时，请在「设置 → 隐私和安全性 → 相机」中允许桌面应用访问相机；若默认设备不是你的摄像头，可用 `--camera <索引>` 指定。
+- `live2d-py` 在 Windows 上需要 Python 3.11+；如果该扩展加载失败，游戏会自动回退到 3D 角色，不影响其他玩法。
+
 ### 4. 常用命令行参数
 
 | 参数 | 说明 | 示例 |
@@ -156,6 +170,7 @@ python3 run.py
 
 ```bash
 .venv/bin/python -m unittest discover -s tests
+# Windows: .venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
 ---
