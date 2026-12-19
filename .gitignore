@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+settings.json
+.yolo_config/
+diagnostics/
+003_halloween_01.zip
+models/yolo11n.pt
